@@ -2,7 +2,7 @@ const USUARIOS = { Toshita: "Nina123", Julio: "Nino123" };
 const $ = id => document.getElementById(id);
 const nube = Boolean(SUPABASE_URL && SUPABASE_KEY);
 let yo = null, pelis = [], espera, filtro = "todas";
-const estado = ({ notas: { Julio: j, Toshita: t } }) => !j || !t ? "falta" : j === t ? "igual" : "distinto";
+const estado = ({ notas: { Julio: j, Tamara: t } }) => !j || !t ? "falta" : j === t ? "igual" : "distinto";
 
 // Evita que un texto externo se interprete como HTML
 const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -70,7 +70,7 @@ async function agregar(id) {
 
 /* ---------- Pantalla ---------- */
 function veredicto({ notas }) {
-  const { Julio: j, Toshita: t } = notas;
+  const { Julio: j, Tamara: t } = notas;
   if (!j || !t) return "Falta calificar";
   return j === t ? "💛 ¡Coincidimos!" : `<span class="distinto">Opinamos distinto</span>`;
 }
@@ -85,7 +85,7 @@ function pintar() {
 function abrir(id) {
   const p = pelis.find(x => x.id === id);
   const estrellas = n => "★".repeat(n || 0) + "☆".repeat(5 - (n || 0));
-  const otro = yo === "Julio" ? "Toshita" : "Julio";
+  const otro = yo === "Julio" ? "Tamara" : "Julio";
   $("modal").innerHTML = `<button id="cerrar">Cerrar</button>
    <div class="detalle"><img src="${poster(p.poster, 500)}" alt=""><div>
    <h2>${limpio(p.titulo)}</h2>
@@ -106,24 +106,21 @@ async function iniciar(nombre) {
   yo = nombre;
   $("login").hidden = true;
   $("app").hidden = false;
-  $("quien").textContent = `Hola, ${yo}`;
+  $("quien").textContent = `Hola, ${yo === "Tamara" ? "Toshita" : yo}`;
   await cargar().catch(avisar);
 }
 $("entrar").onclick = () => {
   const u = $("user").value.trim(), c = $("pass").value;
   if (USUARIOS[u] !== c || !c) {
     $("error").textContent = "Usuario o contraseña incorrectos. Inténtalo otra vez.";
-    $("pass").value = "";
-    $("pass").focus();
+    $("user").value = $("pass").value = "";
+    $("user").focus();
     return;
   }
-  iniciar(u);
+  // Toshita se guarda como "Tamara" para conservar sus notas anteriores
+  iniciar(u === "Toshita" ? "Tamara" : u);
 };
 $("pass").onkeydown = e => { if (e.key === "Enter") $("entrar").click(); };
-$("limpiar").onclick = () => {
-  $("user").value = $("pass").value = $("error").textContent = "";
-  $("user").focus();
-};
 $("ver").onchange = e => { $("pass").type = e.target.checked ? "text" : "password"; };
 $("refrescar").onclick = async e => {
   e.target.textContent = "Actualizando…";

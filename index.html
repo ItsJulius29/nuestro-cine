@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nuestro cine 2026</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <section id="login">
@@ -15,20 +15,28 @@
   <input id="pass" type="password" placeholder="Contraseña">
   <label><input id="ver" type="checkbox"> Mostrar contraseña</label>
   <button id="entrar">Entrar</button>
-  <button id="limpiar" class="suave">Borrar y volver a escribir</button>
   <p id="error" role="alert"></p>
 </section>
 <main id="app" hidden>
-  <header><h1>Nuestro cine 2026</h1><span id="quien"></span><button id="refrescar" class="suave">Actualizar</button><button id="salir">Salir</button></header>
-  <p>Nuestro álbum de salidas al cine. Busca una película, guárdala y ponle tus estrellas.</p>
-  <input id="buscar" type="search" placeholder="Escribe el nombre de una película">
-  <div id="resultados"></div>
-  <p id="aviso" role="status"></p>
-  <nav id="filtros"><button data-f="todas" class="activo">Todas</button><button data-f="igual">Coincidimos</button><button data-f="distinto">Opinamos distinto</button><button data-f="falta">Por calificar</button></nav>
-  <div id="lista"></div>
+  <header>
+    <div><h1>Nuestro cine 2026</h1><span id="quien"></span></div>
+    <nav><button id="refrescar">Actualizar</button><button id="salir">Salir</button></nav>
+  </header>
+  <section class="bloque">
+    <h2>Agregar una película</h2>
+    <p>Escribe el nombre, elígela y ponle tus estrellas.</p>
+    <input id="buscar" type="search" placeholder="Nombre de la película">
+    <div id="resultados"></div>
+  </section>
+  <section class="bloque">
+    <h2>Nuestras películas</h2>
+    <p id="aviso" role="status"></p>
+    <nav id="filtros"><button data-f="todas" class="activo">Todas</button><button data-f="igual">Coincidimos</button><button data-f="distinto">Opinamos distinto</button><button data-f="falta">Por calificar</button></nav>
+    <div id="lista"></div>
+  </section>
 </main>
 <dialog id="modal"></dialog>
 <script src="config.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
