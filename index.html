@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuestro cine 2026</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="login">
+  <h1>Nuestro cine 2026</h1>
+  <input id="user" placeholder="Usuario" autocomplete="username">
+  <input id="pass" type="password" placeholder="Contraseña">
+  <button id="entrar">Entrar</button>
+  <p id="error" role="alert"></p>
+</section>
+<main id="app" hidden>
+  <header><h1>Nuestro cine 2026</h1><span id="quien"></span><button id="salir">Salir</button></header>
+  <input id="buscar" type="search" placeholder="Escribe el nombre de una película">
+  <div id="resultados"></div>
+  <p id="aviso" role="status"></p>
+  <div id="lista"></div>
+</main>
+<dialog id="modal"></dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
