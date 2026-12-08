@@ -30,6 +30,12 @@ async function guardar(p) {
   }
   await cargar();
 }
+async function eliminar(id) {
+  if (nube) await supa(`peliculas?id=eq.${id}`, { method: "DELETE" });
+  else localStorage.setItem("pelis", JSON.stringify(pelis.filter(p => p.id !== id)));
+  await cargar();
+  if (pelis.some(p => p.id === id)) throw new Error("No se pudo eliminar. Revisa el permiso de borrado en Supabase.");
+}
 
 /* ---------- Búsqueda en TMDB ---------- */
 async function tmdb(ruta, extra = "") {
@@ -89,7 +95,8 @@ function abrir(id) {
    <p>Tu nota</p><div class="estrellas">${[1,2,3,4,5].map(n =>
      `<button data-nota="${n}" data-id="${id}" aria-label="${n} estrellas">${n <= (p.notas[yo] || 0) ? "★" : "☆"}</button>`).join("")}</div>
    <p>${otro}: ${p.notas[otro] ? estrellas(p.notas[otro]) : "aún no califica"}</p>
-   <p>${veredicto(p)}</p></div></div>`;
+   <p>${veredicto(p)}</p>
+   <button id="eliminar" data-id="${id}">Eliminar película</button></div></div>`;
   if (!$("modal").open) $("modal").showModal();
 }
 
@@ -142,6 +149,14 @@ $("lista").onclick = e => {
 $("modal").onclick = async e => {
   if (e.target.id === "cerrar") return $("modal").close();
   const { nota, id } = e.target.dataset;
+  if (e.target.id === "eliminar") {
+    if (!confirm("¿Eliminar esta película y las notas de los dos?")) return;
+    try {
+      await eliminar(Number(id));
+      $("modal").close();
+    } catch (err) { avisar(err); }
+    return;
+  }
   if (!nota) return;
   try {
     await cargar(); // trae la última versión para no pisar la nota del otro
