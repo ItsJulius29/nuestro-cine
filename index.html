@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nuestro cine 2026</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <section id="login">
@@ -32,11 +32,24 @@
     <h2>Nuestras películas</h2>
     <p id="aviso" role="status"></p>
     <nav id="filtros"><button data-f="todas" class="activo">Todas</button><button data-f="igual">Coincidimos</button><button data-f="distinto">Opinamos distinto</button><button data-f="falta">Por calificar</button></nav>
+    <label class="ordenar">Ordenar por
+      <select id="orden">
+        <option value="recientes">Sin ordenar</option>
+        <option value="az">A a la Z</option>
+        <option value="estreno">Estreno más nuevo</option>
+        <option value="mejores">Mejores en que coincidimos</option>
+      </select>
+    </label>
     <div id="lista"></div>
+  </section>
+  <section class="bloque">
+    <h2>Resumen del año</h2>
+    <div id="resumen"></div>
   </section>
 </main>
 <dialog id="modal"></dialog>
 <script src="config.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=6"></script>
+<script src="extras.js?v=6"></script>
 </body>
 </html>

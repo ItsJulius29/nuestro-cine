@@ -43,3 +43,12 @@ dialog::backdrop{background:#2f2842b3}
   .detalle{grid-template-columns:1fr}
   .detalle img{max-width:200px;margin:auto}
 }
+.ordenar{display:block;margin-top:20px;font-weight:700}
+select{font:inherit;padding:10px;margin-left:8px;border-radius:12px;border:2px solid var(--lila)}
+.datos,.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:20px 0}
+.datos div,.top{background:var(--suave);padding:18px;border-radius:16px}
+.datos strong{display:block;font-size:1.6rem;color:var(--titulo)}
+.tops{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.generos{display:flex;flex-wrap:wrap;gap:10px}
+.generos span{background:var(--lila);padding:4px 14px;border-radius:20px}
+.top li{margin-bottom:8px}
