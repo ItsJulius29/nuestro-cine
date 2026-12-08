@@ -11,7 +11,7 @@ const criterios = {
   mejores: (a, b) => comun(b) - comun(a) || promedio(b) - promedio(a) || alfabetico(a, b)
 };
 
-function top(titulo, nota) {
+function topTres(titulo, nota) {
   const items = pelis.filter(p => nota(p) > 0)
     .sort((a, b) => nota(b) - nota(a) || alfabetico(a, b))
     .slice(0, 3)
@@ -39,9 +39,9 @@ function resumen() {
     <h3>Géneros que vimos</h3>
     <div class="generos">${lista || "Aún no hay películas."}</div>
     <div class="tops">
-      ${top("Top 3 de Julio", p => p.notas.Julio || 0)}
-      ${top("Top 3 de Toshita", p => p.notas.Tamara || 0)}
-      ${top("Top 3 en que coincidimos", comun)}
+      ${topTres("Top 3 de Julio", p => p.notas.Julio || 0)}
+      ${topTres("Top 3 de Toshita", p => p.notas.Tamara || 0)}
+      ${topTres("Top 3 en que coincidimos", comun)}
     </div>`;
 }
 
@@ -54,4 +54,7 @@ pintar = () => {
   pintarBase();
   resumen();
 };
-$("orden").onchange = e => { orden = e.target.value; pintar(); };
+$("orden").onchange = e => {
+  orden = e.target.value;
+  pintar();
+};
