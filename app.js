@@ -1,7 +1,8 @@
 const USUARIOS = { Tamara: "Nina123", Julio: "Nino123" };
 const $ = id => document.getElementById(id);
 const nube = Boolean(SUPABASE_URL && SUPABASE_KEY);
-let yo = null, pelis = [], espera;
+let yo = null, pelis = [], espera, filtro = "todas";
+const estado = ({ notas: { Julio: j, Tamara: t } }) => !j || !t ? "falta" : j === t ? "igual" : "distinto";
 
 // Evita que un texto externo se interprete como HTML
 const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -69,7 +70,9 @@ function veredicto({ notas }) {
 }
 function pintar() {
   $("aviso").textContent = pelis.length ? `Llevamos ${pelis.length} película(s)` : "Busca la primera película que vieron juntos.";
-  $("lista").innerHTML = pelis.map(p =>
+  const visibles = pelis.filter(p => filtro === "todas" || estado(p) === filtro);
+  if (pelis.length && !visibles.length) $("aviso").textContent = "No hay películas en este grupo todavía.";
+  $("lista").innerHTML = visibles.map(p =>
     `<button class="peli" data-id="${p.id}"><img src="${poster(p.poster)}" alt="">
      <strong>${limpio(p.titulo)}</strong><small>${veredicto(p)}</small></button>`).join("");
 }
@@ -101,10 +104,31 @@ async function iniciar(nombre) {
 }
 $("entrar").onclick = () => {
   const u = $("user").value.trim(), c = $("pass").value;
-  if (USUARIOS[u] !== c || !c) return $("error").textContent = "Usuario o contraseña incorrectos";
+  if (USUARIOS[u] !== c || !c) {
+    $("error").textContent = "Usuario o contraseña incorrectos. Inténtalo otra vez.";
+    $("pass").value = "";
+    $("pass").focus();
+    return;
+  }
   iniciar(u);
 };
 $("pass").onkeydown = e => { if (e.key === "Enter") $("entrar").click(); };
+$("limpiar").onclick = () => {
+  $("user").value = $("pass").value = $("error").textContent = "";
+  $("user").focus();
+};
+$("ver").onchange = e => { $("pass").type = e.target.checked ? "text" : "password"; };
+$("refrescar").onclick = async e => {
+  e.target.textContent = "Actualizando…";
+  await cargar().catch(avisar);
+  e.target.textContent = "Actualizar";
+};
+$("filtros").onclick = e => {
+  if (!e.target.dataset.f) return;
+  filtro = e.target.dataset.f;
+  [...$("filtros").children].forEach(b => b.classList.toggle("activo", b === e.target));
+  pintar();
+};
 $("salir").onclick = () => location.reload();
 $("buscar").oninput = () => { clearTimeout(espera); espera = setTimeout(() => buscar().catch(avisar), 400); };
 $("resultados").onclick = e => {
