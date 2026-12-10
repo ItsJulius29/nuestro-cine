@@ -33,9 +33,10 @@ function resumen() {
     .forEach(g => generos[g] = (generos[g] || 0) + 1));
   const lista = Object.entries(generos).sort((a, b) => b[1] - a[1])
     .map(([g, n]) => `<span>${limpio(g)}: ${n}</span>`).join("");
+  const etiquetaTiempo = { cine: "Tiempo en el cine", discord: "Tiempo en Discord", casa: "Tiempo en casa", total: "Tiempo viendo películas" };
   const datos = [
     ["Películas", ps.length],
-    [seccion === "cine" ? "Tiempo en el cine" : "Tiempo viendo películas", `${Math.floor(minutos / 60)} h ${minutos % 60} min`],
+    [etiquetaTiempo[seccion], `${Math.floor(minutos / 60)} h ${minutos % 60} min`],
     ["Coincidimos", cuantas("igual")],
     ["Opinamos distinto", cuantas("distinto")],
     ["Por calificar", cuantas("falta")],
@@ -43,8 +44,8 @@ function resumen() {
     ["Promedio de Toshita", media(ps, "Tamara")]
   ];
   if (seccion === "total") {
-    const enCine = ps.filter(p => (p.lugar || "cine") === "cine").length;
-    datos.splice(1, 0, ["En el cine", enCine], ["Otras películas", ps.length - enCine]);
+    const por = l => ps.filter(p => lugarDe(p) === l).length;
+    datos.splice(1, 0, ["En el cine", por("cine")], ["Por Discord", por("discord")], ["En casa", por("casa")]);
   }
   $("resumen").innerHTML = `
     <div class="datos">${datos.map(([t, v]) => `<div><strong>${v}</strong>${t}</div>`).join("")}</div>

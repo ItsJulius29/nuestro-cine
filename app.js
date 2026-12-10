@@ -3,9 +3,55 @@ const $ = id => document.getElementById(id);
 const nube = Boolean(SUPABASE_URL && SUPABASE_KEY);
 let yo = null, pelis = [], espera, filtro = "todas", seccion = "cine";
 const estado = ({ notas: { Julio: j, Tamara: t } }) => !j || !t ? "falta" : j === t ? "igual" : "distinto";
-// Las películas anteriores no tienen "lugar", así que cuentan como cine
-const enSeccion = p => seccion === "total" || (p.lugar || "cine") === seccion;
-const lugarTxt = p => (p.lugar || "cine") === "cine" ? "Cine" : (p.donde || "Otro lugar");
+
+// Dónde se vio: cine, discord o casa (las registradas antes como "otras" se acomodan solas)
+const lugarDe = p => p.lugar === "otras" ? (p.donde === "Discord" ? "discord" : "casa") : (p.lugar || "cine");
+const enSeccion = p => seccion === "total" || lugarDe(p) === seccion;
+const NOMBRES = { cine: "Cine", discord: "Discord", casa: "En casa" };
+const lugarTxt = p => NOMBRES[lugarDe(p)];
+
+const temas = {
+  cine: {
+    titulo: "🎬 Nuestro cine 2026",
+    bienvenida: "Butacas, canchita y buenas historias: aquí guardamos cada salida al cine.",
+    agregar: "Registrar una función",
+    intro: "Busca la película que vimos en el cine y ponle tus estrellas.",
+    buscar: "¿Qué película vimos en el cine?",
+    lista: "Películas en el cine",
+    resumen: "Resumen del cine",
+    vacio: "Aún no hay películas del cine. ¡Que empiece la función!"
+  },
+  discord: {
+    titulo: "🎮 Noches de Discord",
+    bienvenida: "Pantalla compartida, micrófonos abiertos y película en la pantalla.",
+    agregar: "Registrar una película de Discord",
+    intro: "Busca la película que vimos por Discord y califícala.",
+    buscar: "¿Qué vimos por Discord?",
+    lista: "Películas por Discord",
+    resumen: "Resumen de Discord",
+    vacio: "Aún no vimos nada por Discord. ¡Prendan la transmisión!"
+  },
+  casa: {
+    titulo: "🏠 Cine en casa",
+    bienvenida: "Manta, snacks y sofá: las películas que vimos juntos en casa.",
+    agregar: "Registrar una película en casa",
+    intro: "Busca la película que vimos en casa y ponle tus estrellas.",
+    buscar: "¿Qué vimos en casa?",
+    lista: "Películas en casa",
+    resumen: "Resumen en casa",
+    vacio: "Aún no hay películas en casa. ¡Hora de preparar la manta!"
+  },
+  total: {
+    titulo: "Nuestro cine 2026",
+    bienvenida: "Todo lo que hemos visto juntos, sumando cine, Discord y casa.",
+    agregar: "",
+    intro: "",
+    buscar: "",
+    lista: "Todas las películas",
+    resumen: "Resumen total",
+    vacio: "Aún no hay películas registradas."
+  }
+};
 
 // Evita que un texto externo se interprete como HTML
 const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -57,14 +103,20 @@ async function buscar() {
 }
 async function agregar(id) {
   await cargar();
-  if (!pelis.some(p => p.id === id)) {
+  const existente = pelis.find(p => p.id === id);
+  if (existente && lugarDe(existente) !== seccion) {
+    $("resultados").replaceChildren();
+    $("buscar").value = "";
+    throw new Error(`Esa película ya está registrada en: ${lugarTxt(existente)}.`);
+  }
+  if (!existente) {
     const m = await tmdb(`movie/${id}`, "&append_to_response=credits");
     await guardar({
       id, titulo: m.title, original: m.original_title, poster: m.poster_path,
       estreno: m.release_date, duracion: m.runtime, sinopsis: m.overview,
       director: m.credits.crew.filter(c => c.job === "Director").map(c => c.name).join(", "),
       generos: m.genres.map(g => g.name).join(", "), notas: {},
-      lugar: seccion, donde: seccion === "otras" ? $("donde").value : ""
+      lugar: seccion
     });
   }
   $("buscar").value = "";
@@ -79,14 +131,19 @@ function veredicto({ notas }) {
   return j === t ? "💛 ¡Coincidimos!" : `<span class="distinto">Opinamos distinto</span>`;
 }
 function pintar() {
-  const titulos = { cine: "Películas en el cine", otras: "Otras películas (Discord, casa…)", total: "Todas las películas" };
-  $("tituloSec").textContent = titulos[seccion];
-  $("tituloResumen").textContent = seccion === "total" ? "Resumen total" : "Resumen del año";
+  const t = temas[seccion];
+  document.body.dataset.tema = seccion;
+  $("titulo").textContent = t.titulo;
+  $("bienvenida").textContent = t.bienvenida;
+  $("tituloAgregar").textContent = t.agregar;
+  $("intro").textContent = t.intro;
+  $("buscar").placeholder = t.buscar;
+  $("tituloSec").textContent = t.lista;
+  $("tituloResumen").textContent = t.resumen;
   $("bloqueAgregar").hidden = seccion === "total";
-  $("donde").hidden = seccion !== "otras";
   const deSeccion = pelis.filter(enSeccion);
   const visibles = deSeccion.filter(p => filtro === "todas" || estado(p) === filtro);
-  $("aviso").textContent = deSeccion.length ? `Llevamos ${deSeccion.length} película(s)` : "Aún no hay películas en esta sección.";
+  $("aviso").textContent = deSeccion.length ? `Llevamos ${deSeccion.length} película(s)` : t.vacio;
   if (deSeccion.length && !visibles.length) $("aviso").textContent = "No hay películas en este grupo todavía.";
   $("lista").innerHTML = visibles.map(p =>
     `<button class="peli" data-id="${p.id}"><img src="${poster(p.poster)}" alt="">
