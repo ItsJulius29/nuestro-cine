@@ -130,7 +130,8 @@ function veredicto({ notas }) {
   if (!j || !t) return "Falta calificar";
   return j === t ? "💛 ¡Coincidimos!" : `<span class="distinto">Opinamos distinto</span>`;
 }
-function pintar() {
+// Aplica colores y textos de la sección (no necesita esperar a las películas)
+function aplicarTema() {
   const t = temas[seccion];
   document.body.dataset.tema = seccion;
   $("titulo").textContent = t.titulo;
@@ -141,6 +142,10 @@ function pintar() {
   $("tituloSec").textContent = t.lista;
   $("tituloResumen").textContent = t.resumen;
   $("bloqueAgregar").hidden = seccion === "total";
+}
+function pintar() {
+  aplicarTema();
+  const t = temas[seccion];
   const deSeccion = pelis.filter(enSeccion);
   const visibles = deSeccion.filter(p => filtro === "todas" || estado(p) === filtro);
   $("aviso").textContent = deSeccion.length ? `Llevamos ${deSeccion.length} película(s)` : t.vacio;
@@ -175,6 +180,8 @@ async function iniciar(nombre) {
   $("login").hidden = true;
   $("app").hidden = false;
   $("quien").textContent = `Hola, ${yo === "Tamara" ? "Toshita" : yo}`;
+  aplicarTema(); // colores de Cine desde el primer momento
+  $("aviso").textContent = "Cargando nuestras películas…";
   await cargar().catch(avisar);
 }
 $("entrar").onclick = () => {
