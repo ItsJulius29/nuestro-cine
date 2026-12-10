@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nuestro cine 2026</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <section id="login">
@@ -22,14 +22,24 @@
     <div><h1>Nuestro cine 2026</h1><span id="quien"></span></div>
     <nav><button id="refrescar">Actualizar</button><button id="salir">Salir</button></nav>
   </header>
-  <section class="bloque">
+  <nav id="secciones">
+    <button data-s="cine" class="activo">Cine</button>
+    <button data-s="otras">Otras películas</button>
+    <button data-s="total">En total</button>
+  </nav>
+  <section class="bloque" id="bloqueAgregar">
     <h2>Agregar una película</h2>
     <p>Escribe el nombre, elígela y ponle tus estrellas.</p>
+    <select id="donde" hidden>
+      <option value="Discord">La vimos por Discord</option>
+      <option value="En casa">La vimos en casa</option>
+      <option value="Otro lugar">La vimos en otro lugar</option>
+    </select>
     <input id="buscar" type="search" placeholder="Nombre de la película">
     <div id="resultados"></div>
   </section>
   <section class="bloque">
-    <h2>Nuestras películas</h2>
+    <h2 id="tituloSec">Películas en el cine</h2>
     <p id="aviso" role="status"></p>
     <nav id="filtros"><button data-f="todas" class="activo">Todas</button><button data-f="igual">Coincidimos</button><button data-f="distinto">Opinamos distinto</button><button data-f="falta">Por calificar</button></nav>
     <label class="ordenar">Ordenar por
@@ -43,13 +53,13 @@
     <div id="lista"></div>
   </section>
   <section class="bloque">
-    <h2>Resumen del año</h2>
+    <h2 id="tituloResumen">Resumen del año</h2>
     <div id="resumen"></div>
   </section>
 </main>
 <dialog id="modal"></dialog>
 <script src="config.js"></script>
-<script src="app.js?v=8"></script>
-<script src="extras.js?v=8"></script>
+<script src="app.js?v=9"></script>
+<script src="extras.js?v=9"></script>
 </body>
 </html>

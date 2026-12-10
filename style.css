@@ -52,3 +52,13 @@ select{font:inherit;padding:10px;margin-left:8px;border-radius:12px;border:2px s
 .generos{display:flex;flex-wrap:wrap;gap:10px}
 .generos span{background:var(--lila);padding:4px 14px;border-radius:20px}
 .top li{margin-bottom:8px}
+
+#secciones{display:flex;flex-wrap:wrap;gap:12px}
+#secciones button{padding:14px 26px;font-size:1.05rem}
+#secciones .activo{background:var(--titulo);border-color:var(--titulo);color:#fff}
+#donde{width:100%;margin:0 0 12px;padding:12px;margin-left:0}
+.etiqueta{color:var(--titulo);font-weight:700}
+@media(max-width:640px){
+  #secciones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  #secciones button{padding:12px 4px;font-size:.9rem}
+}

@@ -1,8 +1,11 @@
 const USUARIOS = { Toshita: "Nina123", Julio: "Nino123" };
 const $ = id => document.getElementById(id);
 const nube = Boolean(SUPABASE_URL && SUPABASE_KEY);
-let yo = null, pelis = [], espera, filtro = "todas";
+let yo = null, pelis = [], espera, filtro = "todas", seccion = "cine";
 const estado = ({ notas: { Julio: j, Tamara: t } }) => !j || !t ? "falta" : j === t ? "igual" : "distinto";
+// Las películas anteriores no tienen "lugar", así que cuentan como cine
+const enSeccion = p => seccion === "total" || (p.lugar || "cine") === seccion;
+const lugarTxt = p => (p.lugar || "cine") === "cine" ? "Cine" : (p.donde || "Otro lugar");
 
 // Evita que un texto externo se interprete como HTML
 const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -60,7 +63,8 @@ async function agregar(id) {
       id, titulo: m.title, original: m.original_title, poster: m.poster_path,
       estreno: m.release_date, duracion: m.runtime, sinopsis: m.overview,
       director: m.credits.crew.filter(c => c.job === "Director").map(c => c.name).join(", "),
-      generos: m.genres.map(g => g.name).join(", "), notas: {}
+      generos: m.genres.map(g => g.name).join(", "), notas: {},
+      lugar: seccion, donde: seccion === "otras" ? $("donde").value : ""
     });
   }
   $("buscar").value = "";
@@ -75,12 +79,19 @@ function veredicto({ notas }) {
   return j === t ? "💛 ¡Coincidimos!" : `<span class="distinto">Opinamos distinto</span>`;
 }
 function pintar() {
-  $("aviso").textContent = pelis.length ? `Llevamos ${pelis.length} película(s)` : "Busca la primera película que vieron juntos.";
-  const visibles = pelis.filter(p => filtro === "todas" || estado(p) === filtro);
-  if (pelis.length && !visibles.length) $("aviso").textContent = "No hay películas en este grupo todavía.";
+  const titulos = { cine: "Películas en el cine", otras: "Otras películas (Discord, casa…)", total: "Todas las películas" };
+  $("tituloSec").textContent = titulos[seccion];
+  $("tituloResumen").textContent = seccion === "total" ? "Resumen total" : "Resumen del año";
+  $("bloqueAgregar").hidden = seccion === "total";
+  $("donde").hidden = seccion !== "otras";
+  const deSeccion = pelis.filter(enSeccion);
+  const visibles = deSeccion.filter(p => filtro === "todas" || estado(p) === filtro);
+  $("aviso").textContent = deSeccion.length ? `Llevamos ${deSeccion.length} película(s)` : "Aún no hay películas en esta sección.";
+  if (deSeccion.length && !visibles.length) $("aviso").textContent = "No hay películas en este grupo todavía.";
   $("lista").innerHTML = visibles.map(p =>
     `<button class="peli" data-id="${p.id}"><img src="${poster(p.poster)}" alt="">
-     <strong>${limpio(p.titulo)}</strong><small>${veredicto(p)}</small></button>`).join("");
+     <strong>${limpio(p.titulo)}</strong><small>${veredicto(p)}</small>
+     ${seccion === "total" ? `<small class="etiqueta">${limpio(lugarTxt(p))}</small>` : ""}</button>`).join("");
 }
 function abrir(id) {
   const p = pelis.find(x => x.id === id);
@@ -89,7 +100,7 @@ function abrir(id) {
   $("modal").innerHTML = `<button id="cerrar">Cerrar</button>
    <div class="detalle"><img src="${poster(p.poster, 500)}" alt=""><div>
    <h2>${limpio(p.titulo)}</h2>
-   <p>Título original: ${limpio(p.original)}<br>Director: ${limpio(p.director)}<br>
+   <p>Visto en: ${limpio(lugarTxt(p))}<br>Título original: ${limpio(p.original)}<br>Director: ${limpio(p.director)}<br>
    Estreno: ${limpio(p.estreno)}<br>Duración: ${limpio(p.duracion)} min<br>Género: ${limpio(p.generos)}</p>
    <p>${limpio(p.sinopsis)}</p>
    <p>Tu nota</p><div class="estrellas">${[1,2,3,4,5].map(n =>
@@ -126,6 +137,14 @@ $("refrescar").onclick = async e => {
   e.target.textContent = "Actualizando…";
   await cargar().catch(avisar);
   e.target.textContent = "Actualizar";
+};
+$("secciones").onclick = e => {
+  if (!e.target.dataset.s) return;
+  seccion = e.target.dataset.s;
+  [...$("secciones").children].forEach(b => b.classList.toggle("activo", b === e.target));
+  $("buscar").value = "";
+  $("resultados").replaceChildren();
+  pintar();
 };
 $("filtros").onclick = e => {
   if (!e.target.dataset.f) return;
